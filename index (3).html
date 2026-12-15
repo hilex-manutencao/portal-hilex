@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal de Manutenção Hi-Lex</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="theme-color" content="#12345a">
+<style>
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+       background:#12345a;color:#fff;font-family:system-ui,Arial,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+  img{width:120px;height:120px;border-radius:24px}
+  a.botao{display:inline-block;margin-top:20px;padding:14px 28px;background:#2e7d32;color:#fff;border-radius:10px;
+          text-decoration:none;font-size:18px;font-weight:600}
+  button{margin-top:14px;padding:12px 22px;border:2px solid #fff;background:transparent;color:#fff;border-radius:10px;font-size:16px}
+  p{opacity:.85;max-width:360px}
+</style>
+</head>
+<body>
+<img src="icone-192.png" alt="">
+<h1>Portal de Manutenção</h1>
+<a class="botao" id="abrir" href="#">Abrir o portal</a>
+<button id="instalar" hidden>Instalar como app</button>
+<p id="dica">No Chrome do celular: menu ⋮ &gt; "Instalar app" (ou "Adicionar à tela inicial").</p>
+<script>
+  // Link do portal (/exec)
+  const PORTAL_URL = 'https://script.google.com/a/macros/hi-lex.com/s/AKfycbxt-BucagxcE4UQxpRqBXqwnuI9ZaeziwNufv9G1Gwf04FVoYGAqyEl9G9facc-WHsU/exec';
+
+  document.getElementById('abrir').href = PORTAL_URL;
+  const app = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (app && PORTAL_URL.startsWith('https://')) location.replace(PORTAL_URL); // aberto pelo ícone: vai direto ao portal
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  let pedido = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; document.getElementById('instalar').hidden = false; });
+  document.getElementById('instalar').onclick = async () => { if (!pedido) return; pedido.prompt(); await pedido.userChoice; pedido = null; document.getElementById('instalar').hidden = true; };
+</script>
+</body>
+</html>
